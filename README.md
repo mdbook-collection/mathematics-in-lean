@@ -16,7 +16,5 @@ This edition was generated from the upstream Sphinx sources (`645b5a4`) with `sp
 ## Rendering Locally
 
 ```bash
-mdbook serve
-# or
-mdbook build
+mdbook serve --dest-dir "$(mktemp -d)"
 ```
