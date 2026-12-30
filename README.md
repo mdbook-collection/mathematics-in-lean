@@ -1,6 +1,6 @@
-# Mathematics in Lean (Quarto Edition)
+# Mathematics in Lean (mdBook Edition)
 
-This repository contains a **Quarto Book** conversion of *Mathematics in Lean*.
+This repository contains an **mdBook** conversion of *Mathematics in Lean*.
 
 ## Attribution & Upstream Source
 
@@ -11,12 +11,12 @@ This repository contains a **Quarto Book** conversion of *Mathematics in Lean*.
 
 ## Modifications
 
-This version was automatically converted from the upstream Sphinx reStructuredText sources into standard Quarto Markdown (`.qmd`) and `_quarto.yml` format using [`quarto-books/sphinx2quarto`](https://github.com/quarto-books/sphinx2quarto).
+This edition was generated from the upstream Sphinx sources (`645b5a4`) with `sphinx2mdbook`.
 
 ## Rendering Locally
 
 ```bash
-quarto preview
+mdbook serve
 # or
-quarto render
+mdbook build
 ```
