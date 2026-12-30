@@ -1,80 +1,6 @@
-# Differential Calculus {#differential_calculus}
+# Differential Calculus in Normed Spaces {#normed_spaces}
 
-We now consider the formalization of notions from *analysis*, starting with differentiation in this chapter and turning integration and measure theory in the next. In [elementary differential calculus](C12_Differential_Calculus.md#elementary_differential_calculus), we stick with the setting of functions from the real numbers to the real numbers, which is familiar from any introductory calculus class. In [normed spaces](C12_Differential_Calculus.md#normed_spaces), we then consider the notion of a derivative in a much broader setting.
-
-## Elementary Differential Calculus {#elementary_differential_calculus}
-
-Let `f` be a function from the reals to the reals. There is a difference between talking about the derivative of `f` at a single point and talking about the derivative function. In Mathlib, the first notion is represented as follows.
-
-```lean
-open Real
-
-/-- The sin function has derivative 1 at 0. -/
-example : HasDerivAt sin 1 0 := by simpa using hasDerivAt_sin 0
-```
-
-We can also express that `f` is differentiable at a point without specifying its derivative there by writing `DifferentiableAt ℝ`. We specify `ℝ` explicitly because in a slightly more general context, when talking about functions from `ℂ` to `ℂ`, we want to be able to distinguish between being differentiable in the real sense and being differentiable in the sense of the complex derivative.
-
-```lean
-example (x : ℝ) : DifferentiableAt ℝ sin x :=
-  (hasDerivAt_sin x).differentiableAt
-```
-
-It would be inconvenient to have to provide a proof of differentiability every time we want to refer to a derivative. So Mathlib provides a function `deriv f : ℝ → ℝ` that is defined for any function `f : ℝ → ℝ` but is defined to take the value `0` at any point where `f` is not differentiable.
-
-```lean
-example {f : ℝ → ℝ} {x a : ℝ} (h : HasDerivAt f a x) : deriv f x = a :=
-  h.deriv
-
-example {f : ℝ → ℝ} {x : ℝ} (h : ¬DifferentiableAt ℝ f x) : deriv f x = 0 :=
-  deriv_zero_of_not_differentiableAt h
-```
-
-Of course there are many lemmas about `deriv` that do require differentiability assumptions. For instance, you should think about a counterexample to the next lemma without the differentiability assumptions.
-
-```lean
-example {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    deriv (f + g) x = deriv f x + deriv g x :=
-  deriv_add hf hg
-```
-
-Interestingly, however, there are statements that can avoid differentiability assumptions by taking advantage of the fact that the value of `deriv` defaults to zero when the function is not differentiable. So making sense of the following statement requires knowing the precise definition of `deriv`.
-
-```lean
-example {f : ℝ → ℝ} {a : ℝ} (h : IsLocalMin f a) : deriv f a = 0 := by
-  exact?
-  --h.deriv_eq_zero
-```
-
-We can even state Rolle's theorem without any differentiability assumptions, which seems even weirder.
-
-```lean
-open Set
-
-example {f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (hfc : ContinuousOn f (Icc a b)) (hfI : f a = f b) :
-    ∃ c ∈ Ioo a b, deriv f c = 0 :=
-  exists_deriv_eq_zero hab hfc hfI
-```
-
-Of course, this trick does not work for the general mean value theorem.
-
-```lean
-example (f : ℝ → ℝ) {a b : ℝ} (hab : a < b) (hf : ContinuousOn f (Icc a b))
-    (hf' : DifferentiableOn ℝ f (Ioo a b)) : ∃ c ∈ Ioo a b, deriv f c = (f b - f a) / (b - a) :=
-  exists_deriv_eq_slope f hab hf hf'
-```
-
-Lean can automatically compute some simple derivatives using the `simp` tactic.
-
-```lean
-example : deriv (fun x : ℝ ↦ x ^ 5) 6 = 5 * 6 ^ 4 := by simp
-
-example : deriv sin π = -1 := by simp
-```
-
-## Differential Calculus in Normed Spaces {#normed_spaces}
-
-### Normed spaces {#normed-spaces}
+## Normed spaces {#normed-spaces}
 
 Differentiation can be generalized beyond `ℝ` using the notion of a *normed vector space*, which encapsulates both direction and distance. We start with the notion of a *normed group*, which is an additive commutative group equipped with a real-valued norm function satisfying the following conditions.
 
@@ -134,7 +60,7 @@ example (𝕜 : Type*) [NontriviallyNormedField 𝕜] (E : Type*) [NormedAddComm
   FiniteDimensional.complete 𝕜 E
 ```
 
-### Continuous linear maps {#continuous-linear-maps}
+## Continuous linear maps {#continuous-linear-maps}
 
 We now turn to the morphisms in the category of normed spaces, namely, continuous linear maps. In Mathlib, the type of `𝕜`-linear continuous maps between normed spaces `E` and `F` is written `E →L[𝕜] F`. They are implemented as *bundled maps*, which means that an element of this type is a structure that that includes the function itself and the properties of being linear and continuous. Lean will insert a coercion so that a continuous linear map can be treated as a function.
 
@@ -205,7 +131,7 @@ example {ι : Type*} [CompleteSpace E] {g : ι → E →L[𝕜] F} (h : ∀ x, �
 end
 ```
 
-### Asymptotic comparisons {#asymptotic-comparisons}
+## Asymptotic comparisons {#asymptotic-comparisons}
 
 Defining differentiability also requires asymptotic comparisons. Mathlib has an extensive library covering the big O and little o relations, whose definitions are shown below. Opening the `asymptotics` locale allows us to use the corresponding notation. Here we will only use little o to define differentiability.
 
@@ -229,7 +155,7 @@ example {α : Type*} {E : Type*} [NormedAddCommGroup E] (l : Filter α) (f g : �
   Iff.rfl
 ```
 
-### Differentiability {#differentiability}
+## Differentiability {#differentiability}
 
 We are now ready to discuss differentiable functions between normed spaces. In analogy the elementary one-dimensional, Mathlib defines a predicate `HasFDerivAt` and a function `fderiv`. Here the letter "f" stands for *Fréchet*.
 
